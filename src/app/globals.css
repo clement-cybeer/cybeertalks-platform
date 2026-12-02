@@ -1,0 +1,28 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+:root {
+  --background: #f8faf8;
+  --foreground: #10251c;
+  --primary: #174e38;
+  --primary-foreground: #ffffff;
+  --accent: #e6efe8;
+  --muted-foreground: #506458;
+  --input: #a3b6aa;
+  --ring: #226e4c;
+}
+
+body {
+  @apply bg-background text-foreground antialiased;
+}
