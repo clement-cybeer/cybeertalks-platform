@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { Brand } from "@/components/brand";
 import { requireAdmin } from "@/lib/supabase/access";
 import { Sidebar } from "./sidebar";
 
@@ -9,7 +9,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
       <aside className="border-b border-white/10 bg-[#111530] p-5 lg:sticky lg:top-0 lg:h-dvh lg:border-r lg:border-b-0">
-        <Link href="/" className="font-heading text-lg font-extrabold text-white">Cybeer<span className="text-primary">talks.</span></Link>
+        <Brand href="/app" />
         <p className="mt-1 mb-6 text-sm text-muted-foreground">Administración</p>
         <Sidebar />
       </aside>

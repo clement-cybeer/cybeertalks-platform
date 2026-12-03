@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { Beer, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import Link from "next/link";
+import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 
 const links = [
@@ -13,12 +14,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
     <>
       <header className="sticky top-0 z-30 border-b border-white/10 bg-background/85 backdrop-blur-xl">
         <div className="shell flex h-17 items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-2 font-heading text-lg font-extrabold tracking-tight">
-            <span className="grid size-8 place-items-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
-              <Beer size={17} aria-hidden />
-            </span>
-            <span>Cybeer<span className="text-primary">talks.</span></span>
-          </Link>
+          <Brand />
           <nav aria-label="Principal" className="hidden items-center gap-5 lg:flex xl:gap-7">
             {links.map(([label, id]) => <Link key={id} href={`/#${id}`} className="text-sm text-muted-foreground hover:text-white">{label}</Link>)}
           </nav>

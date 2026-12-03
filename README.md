@@ -39,3 +39,11 @@ La compilación ejecuta ESLint y la validación TypeScript de Next.js.
 - En Supabase Auth, configura la **Site URL** y edita la plantilla **Invite user** para que el enlace de invitación apunte a `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}`. Mantén la plantilla de Magic Link conforme a la sección anterior.
 - El CRM está en `/admin/solicitudes`. La aprobación inicia una prueba de 30 días y conserva el rol previo del perfil. Si la dirección ya pertenece a una cuenta confirmada o previamente invitada, la aprobación reutiliza esa cuenta.
 - Antes de publicar, completa `LEGAL_OWNER_NAME` y `LEGAL_CONTACT_EMAIL` y adapta los textos legales a los datos del titular y sus plazos de conservación. Configura `PODCAST_YOUTUBE_URL` con el enlace oficial. Hasta entonces el botón lleva a una búsqueda en YouTube.
+
+## Acceso por invitación y área de miembros
+
+1. Aplica la migración `20261203010000_member_profiles_and_whatsapp.sql` después de la migración de solicitudes.
+2. Habilita Google en Supabase Auth y configura su Client ID y Client Secret en el panel de Supabase. Registra en Google la URL de callback del proveedor que muestra Supabase. En las Redirect URLs de Supabase, autoriza `http://localhost:3000/auth/callback` y la ruta equivalente en producción. Google y Magic Link vuelven a esa misma ruta.
+3. Solo acceden a `/app` las cuentas con perfil en estado `active` o `trial` y las cuentas con email verificado incluido en `ADMIN_EMAILS`. La aprobación del CRM crea el perfil con estado `trial`. Usar Google por primera vez no concede acceso.
+4. Configura las credenciales de R2 y `R2_BUCKET_NAME=cybeertalks-files`. La API normaliza los avatares a WebP y guarda el objeto bajo `avatars/{userId}`. El bucket puede mantenerse privado. `profiles.avatar_url` guarda una URL interna que requiere sesión de miembro y redirige a una URL de R2 firmada por un minuto.
+5. Gestiona los grupos desde `/admin/whatsapp`. Para rotar un enlace, genera uno nuevo en WhatsApp y sustituye el anterior en el grupo del CRM. La revocación del enlace anterior se hace en WhatsApp.

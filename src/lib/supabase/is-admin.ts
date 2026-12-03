@@ -3,7 +3,7 @@ import type { SupabaseClient, User } from "@supabase/supabase-js";
 
 export async function isAdmin(supabase: SupabaseClient, user: User) {
   const email = user.email?.toLowerCase();
-  if (email && getAdminEmails().includes(email)) return true;
+  if (email && user.email_confirmed_at && getAdminEmails().includes(email)) return true;
 
   const { data, error } = await supabase
     .from("profiles")
