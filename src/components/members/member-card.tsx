@@ -1,26 +1,17 @@
-import Image from "next/image";
-import { BriefcaseBusiness, MapPin, MessageCircle, UserRound } from "lucide-react";
+import { BriefcaseBusiness, MapPin, MessageCircle } from "lucide-react";
+import { MemberAvatar } from "./member-avatar";
 import { Button } from "@/components/ui/button";
-import { cleanWhatsApp, createWhatsAppLink, googleAvatar, validLinkedIn, type DirectoryMember } from "@/lib/member-profile";
+import { cleanWhatsApp, createWhatsAppLink, validLinkedIn, type DirectoryMember } from "@/lib/member-profile";
 
 export function MemberCard({ member }: { member: DirectoryMember }) {
   const name = member.full_name.trim();
-  const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
-  const uploadPath = `/api/avatars/${member.id}`;
-  const avatar = member.avatar_url === uploadPath || member.avatar_url?.startsWith(`${uploadPath}?v=`)
-    ? member.avatar_url
-    : googleAvatar(member.avatar_url);
   const linkedin = validLinkedIn(member.linkedin_url);
   const phone = cleanWhatsApp(member.whatsapp_phone ?? "");
 
   return (
     <article className="glass flex min-w-0 flex-col gap-5 p-5 sm:p-6">
       <div className="flex items-start gap-4">
-        <div className="relative grid size-15 shrink-0 place-items-center overflow-hidden rounded-xl border border-primary/20 bg-primary/10 font-heading text-lg font-bold text-primary">
-          {avatar
-            ? <Image src={avatar} alt="" fill sizes="60px" unoptimized className="object-cover" referrerPolicy="no-referrer" />
-            : initials || <UserRound size={23} aria-hidden />}
-        </div>
+        <MemberAvatar id={member.id} name={name} url={member.avatar_url} />
         <div className="min-w-0">
           <h2 className="font-heading text-lg font-extrabold [overflow-wrap:anywhere]">{name || "Tu nombre"}</h2>
           {member.headline && <p className="mt-1 text-sm text-muted-foreground [overflow-wrap:anywhere]">{member.headline}</p>}

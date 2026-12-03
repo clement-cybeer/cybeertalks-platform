@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardList, Mail, MessageCircle, Users } from "lucide-react";
+import { ClipboardList, FolderOpen, Mail, MessageCircle, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/admin/solicitudes", label: "Solicitudes", Icon: ClipboardList },
   { href: "/admin/miembros", label: "Miembros", Icon: Users },
   { href: "/admin/whatsapp", label: "WhatsApp", Icon: MessageCircle },
+  { href: "/admin/recursos", label: "Recursos", Icon: FolderOpen },
   { href: "/admin/emails", label: "Emails", Icon: Mail },
 ];
 

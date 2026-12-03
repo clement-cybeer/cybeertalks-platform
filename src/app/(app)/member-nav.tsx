@@ -1,6 +1,6 @@
 "use client";
 
-import { House, MessageCircle, Settings, UserRound, UsersRound } from "lucide-react";
+import { FolderOpen, House, MessageCircle, Settings, UserRound, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -9,6 +9,7 @@ const links = [
   { href: "/app", label: "Inicio", Icon: House },
   { href: "/app/miembros", label: "Miembros", Icon: UsersRound },
   { href: "/app/whatsapp", label: "Grupos WhatsApp", Icon: MessageCircle },
+  { href: "/app/recursos", label: "El Cajón", Icon: FolderOpen },
   { href: "/app/perfil", label: "Mi Perfil", Icon: UserRound },
 ];
 
