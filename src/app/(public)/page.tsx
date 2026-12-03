@@ -1,5 +1,6 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
-import { AudioLines, Beer, CalendarDays, Check, Clock3, FolderOpen, Globe2, MapPin, MessageCircle, Mic, Play, UsersRound, Video, X } from "lucide-react";
+import { Beer, CalendarDays, Check, Clock3, FolderOpen, Globe2, MapPin, MessageCircle, Mic, Play, UsersRound, Video, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ApplicationForm } from "./application-form";
 
@@ -58,25 +59,20 @@ export default function LandingPage() {
               <Button asChild variant="outline" className="h-12 border-white/15 bg-white/5 px-6"><a href="#que-es">Qué es esto</a></Button>
             </div>
           </div>
-          <div className="community-preview relative rounded-3xl border border-white/15 p-5 shadow-[0_28px_80px_#050613a6] sm:p-7">
-            <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
-              <p className="flex items-center gap-2 font-heading text-sm font-bold"><span className="size-2 rounded-full bg-primary" /> El bar virtual</p>
-              <span className="text-xs text-muted-foreground">Vista de ejemplo</span>
-            </div>
-            <div className="mt-5 flex items-center gap-4 rounded-xl border border-primary/25 bg-primary/10 p-4">
-              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><Beer size={25} aria-hidden /></span>
-              <div>
-                <p className="text-sm text-primary">Próxima Ciberbirra</p>
-                <p className="mt-1 font-heading text-lg font-bold">Martes y miércoles</p>
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Clock3 size={14} aria-hidden /> 18:00 · hora peninsular</p>
+          <div className="relative min-h-[25rem] overflow-hidden rounded-3xl border border-white/15 bg-[#141838] shadow-[0_28px_80px_#050613a6] sm:min-h-[30rem]">
+            <Image src="/images/hero-bar.png" alt="Interior de un bar iluminado en ámbar y azul" fill priority
+              sizes="(min-width: 1024px) 44vw, 95vw" className="object-cover" />
+            <div className="absolute inset-0 bg-linear-to-t from-[#090b20] via-[#090b20]/20 to-transparent" aria-hidden />
+            <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/15 bg-[#141838]/90 p-4 backdrop-blur-md sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-80">
+              <div className="flex items-center gap-3">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><Beer size={21} aria-hidden /></span>
+                <div>
+                  <p className="text-sm font-medium text-primary">Próxima Ciberbirra</p>
+                  <p className="mt-1 font-heading font-bold">Martes y miércoles</p>
+                  <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Clock3 size={14} aria-hidden /> 18:00 · hora peninsular</p>
+                </div>
               </div>
-            </div>
-            <div className="mt-4 rounded-xl border border-white/10 bg-background/55 p-4">
-              <div className="flex items-center justify-between gap-2">
-                <p className="flex items-center gap-2 text-sm font-semibold"><UsersRound size={17} className="text-primary" aria-hidden /> Miembros activos</p>
-                <span className="font-heading text-xl font-extrabold">~80</span>
-              </div>
-              <p className="mt-2 text-sm text-muted-foreground">Madrid · Barcelona · Lanzarote · Toronto · Nápoles</p>
+              <p className="mt-3 flex items-center gap-2 border-t border-white/10 pt-3 text-sm text-muted-foreground"><UsersRound size={16} className="text-primary" aria-hidden /> Unos 80 miembros en el bar</p>
             </div>
           </div>
         </div>
@@ -124,7 +120,7 @@ export default function LandingPage() {
       </section>
 
       <section id="podcast" className="shell">
-        <div className="podcast-glow grid items-center gap-7 rounded-3xl border border-primary/20 p-7 sm:p-12 lg:grid-cols-[1fr_auto]">
+        <div className="podcast-glow grid items-center gap-7 rounded-3xl border border-primary/20 p-7 sm:p-12 md:grid-cols-[1fr_minmax(11rem,16rem)]">
           <div>
             <p className="mb-3 text-sm font-semibold text-primary">Podcast de Cybeertalks</p>
             <SectionTitle>Un tema. Tres curros.<br />Cero expertos oficiales.</SectionTitle>
@@ -133,9 +129,8 @@ export default function LandingPage() {
             </ul>
             <Button asChild className="mt-7 gap-2"><a href={podcastUrl}><Play size={16} aria-hidden /> {process.env.PODCAST_YOUTUBE_URL ? "Ver en YouTube" : "Buscar en YouTube"}</a></Button>
           </div>
-          <div className="hidden items-center justify-center rounded-full border border-primary/25 bg-primary/5 p-10 text-primary lg:flex" aria-hidden>
-            <AudioLines size={92} strokeWidth={1.1} />
-          </div>
+          <Image src="/images/podcast-cover.png" alt="Portada del podcast de Cybeertalks" width={512} height={512}
+            sizes="(min-width: 768px) 256px, 224px" className="w-full max-w-56 rounded-2xl border border-white/15 shadow-xl md:max-w-none" />
         </div>
       </section>
 
