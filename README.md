@@ -31,3 +31,11 @@ npm run typecheck
 ```
 
 La compilación ejecuta ESLint y la validación TypeScript de Next.js.
+
+## Solicitudes y CRM
+
+- Aplica, en orden, las dos migraciones de `supabase/migrations`. La segunda crea `applications` y añade el estado y la fecha de fin de prueba a `profiles`.
+- Configura `ADMIN_EMAILS`, `RESEND_API_KEY` y `RESEND_FROM_EMAIL` con un remitente autorizado en Resend. Cada solicitud se guarda antes de enviar los dos correos. Si Resend falla, se registra el error y la solicitud sigue disponible en el CRM.
+- En Supabase Auth, configura la **Site URL** y edita la plantilla **Invite user** para que el enlace de invitación apunte a `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}`. Mantén la plantilla de Magic Link conforme a la sección anterior.
+- El CRM está en `/admin/solicitudes`. La aprobación inicia una prueba de 30 días y conserva el rol previo del perfil. Si la dirección ya pertenece a una cuenta confirmada o previamente invitada, la aprobación reutiliza esa cuenta.
+- Antes de publicar, completa `LEGAL_OWNER_NAME` y `LEGAL_CONTACT_EMAIL` y adapta los textos legales a los datos del titular y sus plazos de conservación. Configura `PODCAST_YOUTUBE_URL` con el enlace oficial. Hasta entonces el botón lleva a una búsqueda en YouTube.
