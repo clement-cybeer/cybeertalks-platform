@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 
 @theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
@@ -13,16 +15,60 @@
 }
 
 :root {
-  --background: #f8faf8;
-  --foreground: #10251c;
-  --primary: #174e38;
-  --primary-foreground: #ffffff;
-  --accent: #e6efe8;
-  --muted-foreground: #506458;
-  --input: #a3b6aa;
-  --ring: #226e4c;
+  color-scheme: dark;
+  --background: #0b0e26;
+  --foreground: #f8fafc;
+  --primary: #f5b82e;
+  --primary-foreground: #191223;
+  --accent: #22264b;
+  --muted-foreground: #b6bed6;
+  --input: #414767;
+  --ring: #f5b82e;
+}
+
+html {
+  scroll-padding-top: 6rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }
 
 body {
-  @apply bg-background text-foreground antialiased;
+  @apply min-h-dvh bg-background font-sans text-foreground antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+@utility glass {
+  @apply rounded-2xl border border-white/10 bg-[#141838]/80;
+}
+
+@utility field {
+  @apply w-full rounded-lg border border-input bg-background px-3 py-2.5 text-base text-white placeholder:text-slate-400 disabled:opacity-60;
+}
+
+@utility shell {
+  @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
+}
+
+.hero-glow {
+  background:
+    radial-gradient(ellipse at 79% 45%, #27265b 0%, transparent 52%),
+    radial-gradient(ellipse at 22% 0%, #171a43 0%, transparent 54%);
+}
+
+.community-preview {
+  background:
+    radial-gradient(ellipse at 88% 0%, #57402790, transparent 55%),
+    linear-gradient(140deg, #1d2148, #121632 76%);
+}
+
+.podcast-glow {
+  background:
+    radial-gradient(ellipse at 85% 50%, #51372390, transparent 55%),
+    linear-gradient(105deg, #1d2148, #181733);
 }
