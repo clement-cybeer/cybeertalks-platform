@@ -4,13 +4,14 @@ import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { getAdminEmails } from "@/lib/admin-emails";
+import { canAccessProfile } from "@/lib/member-access";
 import { googleAvatar } from "@/lib/member-profile";
 import { createAdminClient } from "./admin";
 import { createClient } from "./server";
 
 export async function resolveMembership(supabase: SupabaseClient, user: User) {
   const { data: profile, error } = await supabase.from("profiles")
-    .select("status, role").eq("id", user.id).maybeSingle();
+    .select("status, role, trial_ends_at").eq("id", user.id).maybeSingle();
   if (error) throw new Error("No se pudo consultar el perfil.");
 
   const allowlisted = Boolean(user.email && user.email_confirmed_at && getAdminEmails().includes(user.email.toLowerCase()));
@@ -20,10 +21,8 @@ export async function resolveMembership(supabase: SupabaseClient, user: User) {
     if (insertError) throw new Error("No se pudo crear el perfil de administración.");
   }
 
-  return {
-    allowed: allowlisted || profile?.status === "active" || profile?.status === "trial",
-    admin: allowlisted || profile?.role === "admin",
-  };
+  const allowed = profile ? canAccessProfile(profile) : allowlisted;
+  return { allowed, admin: allowed && (allowlisted || profile?.role === "admin") };
 }
 
 export async function syncGoogleProfile(user: User) {

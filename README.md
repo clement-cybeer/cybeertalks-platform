@@ -47,3 +47,11 @@ La compilación ejecuta ESLint y la validación TypeScript de Next.js.
 3. Solo acceden a `/app` las cuentas con perfil en estado `active` o `trial` y las cuentas con email verificado incluido en `ADMIN_EMAILS`. La aprobación del CRM crea el perfil con estado `trial`. Usar Google por primera vez no concede acceso.
 4. Configura las credenciales de R2 y `R2_BUCKET_NAME=cybeertalks-files`. La API normaliza los avatares a WebP y guarda el objeto bajo `avatars/{userId}`. El bucket puede mantenerse privado. `profiles.avatar_url` guarda una URL interna que requiere sesión de miembro y redirige a una URL de R2 firmada por un minuto.
 5. Gestiona los grupos desde `/admin/whatsapp`. Para rotar un enlace, genera uno nuevo en WhatsApp y sustituye el anterior en el grupo del CRM. La revocación del enlace anterior se hace en WhatsApp.
+
+## Recursos, newsletters y gestión de miembros
+
+1. Aplica la migración `20261203020000_resources_newsletters_and_members.sql`. Convierte el rol anterior `user` a `member` y añade el estado `banned`. Una prueba con fecha vencida pierde el acceso hasta que un admin la amplíe o active al miembro. Una extensión suma 15 días desde la fecha de fin o desde hoy si ya venció. El bloqueo prevalece sobre `ADMIN_EMAILS`; esta lista sigue otorgando acceso administrativo a cuentas habilitadas aunque su rol sea `member`.
+2. El Cajón reutiliza el bucket privado de R2. El panel admite archivos de hasta 10 MB y la API de descarga firma el enlace durante un minuto, tras comprobar el acceso y la publicación.
+3. Configura `SITE_URL` con el origen público de Cybeertalks, además del remitente y las credenciales de Resend. Todas las audiencias excluyen a quienes hayan desactivado la newsletter. El pie del correo lleva a las preferencias de `/app/perfil`.
+4. Cada campaña se envía en un lote de hasta 100 correos individuales. Las campañas y los envíos de prueba comparten un máximo interno de 100 mensajes diarios y 3.000 mensuales en UTC. Resend aplica la cuota real de la cuenta, que también puede incluir otros envíos. Si el proveedor no confirma un envío, revisa su estado en Resend antes de reenviarlo.
+5. Ejecuta `npm test`, `npm run build` y `npm run typecheck` para verificar los cambios.

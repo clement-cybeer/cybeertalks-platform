@@ -10,7 +10,8 @@
     "build": "npm run lint && next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1183.0",
@@ -21,10 +22,12 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.87.0",
+    "marked": "^18.4.0",
     "next": "^15.5.29",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "resend": "^6.41.0",
+    "sanitize-html": "^2.18.2",
     "server-only": "^0.0.1",
     "sharp": "^0.35.6",
     "tailwind-merge": "^3.7.3",
@@ -37,9 +40,11 @@
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/sanitize-html": "^2.16.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3"
-  }
+  },
+  "type": "module"
 }
