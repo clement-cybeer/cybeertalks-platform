@@ -6,7 +6,8 @@ import { MemberCard } from "@/components/members/member-card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { formatWhatsApp, validLinkedIn, type MemberProfile } from "@/lib/member-profile";
-import { saveProfile } from "./actions";
+import { legalContact } from "@/lib/legal";
+import { saveNewsletterPreference, saveProfile } from "./actions";
 
 const shortFields = [
   { key: "full_name", label: "Nombre", max: 100, required: true },
@@ -25,6 +26,7 @@ export function ProfileEditor({ userId, initialProfile }: { userId: string; init
   const [avatarPreview, setAvatarPreview] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [savingNewsletter, setSavingNewsletter] = useState(false);
   const [feedback, setFeedback] = useState<{ success: boolean; message: string }>();
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -48,6 +50,20 @@ export function ProfileEditor({ userId, initialProfile }: { userId: string; init
       setFeedback({ success: false, message: "No pudimos guardar tu perfil. Inténtalo de nuevo." });
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function changeNewsletter(enabled: boolean) {
+    setSavingNewsletter(true);
+    setFeedback(undefined);
+    try {
+      if (!(await saveNewsletterPreference(enabled))) throw new Error();
+      setField("newsletter_opt_in", enabled);
+      setFeedback({ success: true, message: enabled ? "Suscripción activada." : "Suscripción cancelada." });
+    } catch {
+      setFeedback({ success: false, message: "No pudimos guardar tu preferencia. Inténtalo de nuevo." });
+    } finally {
+      setSavingNewsletter(false);
     }
   }
 
@@ -79,7 +95,7 @@ export function ProfileEditor({ userId, initialProfile }: { userId: string; init
   return (
     <div className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <form className="glass p-5 sm:p-7" onSubmit={submit}>
-        <fieldset disabled={saving || uploading} className="grid min-w-0 gap-5">
+        <fieldset disabled={saving || uploading || savingNewsletter} className="grid min-w-0 gap-5">
           <div className="flex flex-wrap items-center gap-3">
             <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={upload} />
             <Button type="button" variant="outline" className="gap-2" onClick={() => fileInput.current?.click()}>
@@ -118,8 +134,13 @@ export function ProfileEditor({ userId, initialProfile }: { userId: string; init
           </label>
           <label className="flex items-center justify-between gap-4 text-sm">
             <span className="font-medium">Recibir la newsletter</span>
-            <Switch checked={profile.newsletter_opt_in} onChange={(event) => setField("newsletter_opt_in", event.target.checked)} />
+            <Switch checked={profile.newsletter_opt_in} onChange={(event) => void changeNewsletter(event.target.checked)} />
           </label>
+          <p className="text-sm text-muted-foreground">
+            Puedes cancelar la newsletter con el interruptor. Para ocultar tu WhatsApp, desactiva «Mostrar WhatsApp» y guarda el perfil.
+            También puedes retirar tu consentimiento o pedir la baja de la comunidad escribiendo a{" "}
+            <a className="text-primary underline underline-offset-4" href={`mailto:${legalContact}`}>{legalContact}</a>.
+          </p>
           <Button type="submit" className="justify-self-start">{saving ? "Guardando…" : "Guardar perfil"}</Button>
         </fieldset>
         {feedback && <p role={feedback.success ? "status" : "alert"} className={`mt-4 text-sm ${feedback.success ? "text-emerald-300" : "text-rose-300"}`}>{feedback.message}</p>}

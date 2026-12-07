@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const profileSchema = z.object({
+const profileFields = z.object({
   full_name: z.string().trim().min(2).max(100),
   headline: z.string().trim().max(160),
   sector: z.string().trim().max(100),
@@ -15,7 +15,14 @@ export const profileSchema = z.object({
     .pipe(z.string()),
   show_whatsapp: z.boolean(),
   newsletter_opt_in: z.boolean(),
-}).refine((profile) => !profile.show_whatsapp || Boolean(profile.whatsapp_phone), { path: ["whatsapp_phone"] });
+});
+
+const hasWhatsAppForSharing = (profile: { show_whatsapp: boolean; whatsapp_phone: string }) =>
+  !profile.show_whatsapp || Boolean(profile.whatsapp_phone);
+
+export const profileSchema = profileFields.refine(hasWhatsAppForSharing, { path: ["whatsapp_phone"] });
+export const editableProfileSchema = profileFields.omit({ newsletter_opt_in: true })
+  .refine(hasWhatsAppForSharing, { path: ["whatsapp_phone"] });
 
 export const emptyProfile = {
   full_name: "", headline: "", sector: "", city: "", can_help_with: "", looking_for: "",
