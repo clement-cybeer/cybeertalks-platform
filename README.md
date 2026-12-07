@@ -38,7 +38,7 @@ La compilación ejecuta ESLint y la validación TypeScript de Next.js.
 - Configura `ADMIN_EMAILS`, `RESEND_API_KEY` y `RESEND_FROM_EMAIL` con un remitente autorizado en Resend. Cada solicitud se guarda antes de enviar los dos correos. Si Resend falla, se registra el error y la solicitud sigue disponible en el CRM.
 - En Supabase Auth, configura la **Site URL** y edita la plantilla **Invite user** para que el enlace de invitación apunte a `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}`. Mantén la plantilla de Magic Link conforme a la sección anterior.
 - El CRM está en `/admin/solicitudes`. La aprobación inicia una prueba de 30 días y conserva el rol previo del perfil. Si la dirección ya pertenece a una cuenta confirmada o previamente invitada, la aprobación reutiliza esa cuenta.
-- Antes de publicar, completa `LEGAL_OWNER_NAME` y `LEGAL_CONTACT_EMAIL` y adapta los textos legales a los datos del titular y sus plazos de conservación. Configura `PODCAST_YOUTUBE_URL` con el enlace oficial. Hasta entonces el botón lleva a una búsqueda en YouTube.
+- Antes de publicar, completa `LEGAL_OWNER_NAME`, `LEGAL_OWNER_TAX_ID`, `LEGAL_OWNER_ADDRESS` y, si procede, `LEGAL_OWNER_REGISTRY`. Confirma la región de Supabase y las garantías aplicables a cada proveedor. Configura `PODCAST_YOUTUBE_URL` con el enlace oficial. Hasta entonces el botón lleva a una búsqueda en YouTube.
 
 ## Acceso por invitación y área de miembros
 
@@ -61,3 +61,9 @@ La compilación ejecuta ESLint y la validación TypeScript de Next.js.
 Aplica la migración `20261207000000_create_posts.sql` y gestiona los artículos en `/admin/blog`. El slug se genera al crear cada artículo y se conserva al editar el título para mantener los enlaces existentes. El blog público solo muestra artículos publicados.
 
 Las portadas opcionales reutilizan el bucket privado de R2. Se convierten a WebP y se almacenan bajo `blog/{uuid}-{filename}`. El sitio firma su lectura durante un minuto, con acceso público para artículos publicados y acceso administrativo para borradores.
+
+## Conservación de datos
+
+La política de privacidad establece un máximo de seis meses para eliminar solicitudes rechazadas. La aplicación no automatiza esa purga. El equipo debe revisar los rechazos periódicamente y eliminar los registros a tiempo desde Supabase, así como las copias de trabajo en el correo de administración. La fecha de creación de la solicitud permite aplicar un criterio conservador cuando no se dispone de la fecha exacta de rechazo.
+
+La baja por petición o por inactividad prolongada requiere una revisión del equipo. Ocultar el teléfono solo lo retira del directorio. La baja completa requiere revisar también los datos de cuenta en Supabase y el avatar en R2, además de las copias que deban conservarse por una obligación legal.
