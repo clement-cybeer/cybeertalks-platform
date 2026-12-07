@@ -55,3 +55,9 @@ La compilación ejecuta ESLint y la validación TypeScript de Next.js.
 3. Configura `SITE_URL` con el origen público de Cybeertalks, además del remitente y las credenciales de Resend. Todas las audiencias excluyen a quienes hayan desactivado la newsletter. El pie del correo lleva a las preferencias de `/app/perfil`.
 4. Cada campaña se envía en un lote de hasta 100 correos individuales. Las campañas y los envíos de prueba comparten un máximo interno de 100 mensajes diarios y 3.000 mensuales en UTC. Resend aplica la cuota real de la cuenta, que también puede incluir otros envíos. Si el proveedor no confirma un envío, revisa su estado en Resend antes de reenviarlo.
 5. Ejecuta `npm test`, `npm run build` y `npm run typecheck` para verificar los cambios.
+
+## Blog
+
+Aplica la migración `20261207000000_create_posts.sql` y gestiona los artículos en `/admin/blog`. El slug se genera al crear cada artículo y se conserva al editar el título para mantener los enlaces existentes. El blog público solo muestra artículos publicados.
+
+Las portadas opcionales reutilizan el bucket privado de R2. Se convierten a WebP y se almacenan bajo `blog/{uuid}-{filename}`. El sitio firma su lectura durante un minuto, con acceso público para artículos publicados y acceso administrativo para borradores.

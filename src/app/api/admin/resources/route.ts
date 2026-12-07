@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { z } from "zod";
+import { readBoundedForm } from "@/lib/bounded-form";
 import { getR2 } from "@/lib/r2";
 import { maxResourceBytes, resourceSchema, safeFilename, secureLink, youtubeId } from "@/lib/resources";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -13,26 +14,6 @@ const maxRequestBytes = maxResourceBytes + 64 * 1024;
 
 function reply(message: string, status = 200) {
   return Response.json({ message }, { status });
-}
-
-async function parseForm(request: Request) {
-  if (!request.body || Number(request.headers.get("content-length")) > maxRequestBytes) return null;
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > maxRequestBytes) {
-      await reader.cancel();
-      return null;
-    }
-    chunks.push(value);
-  }
-  return new Response(Buffer.concat(chunks, size), {
-    headers: { "content-type": request.headers.get("content-type") ?? "" },
-  }).formData();
 }
 
 async function removeFile(key: string | null | undefined) {
@@ -51,7 +32,7 @@ export async function POST(request: Request) {
     if (!session) return reply("Inicia sesión.", 401);
     if (!session.admin) return reply("Acceso restringido a administración.", 403);
     if (request.headers.get("sec-fetch-site") === "cross-site") return reply("Origen no permitido.", 403);
-    const form = await parseForm(request).catch(() => undefined);
+    const form = await readBoundedForm(request, maxRequestBytes).catch(() => undefined);
     if (form === null) return reply("El archivo supera el límite de 10 MB.", 413);
     if (!form) return reply("El formulario es inválido.", 400);
 

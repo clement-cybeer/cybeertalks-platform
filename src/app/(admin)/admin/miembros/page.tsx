@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/empty-state";
 import Link from "next/link";
 import { MemberAvatar } from "@/components/members/member-avatar";
 import { memberFilterLabels, memberFilters, type AdminMember, type MemberFilter } from "@/lib/admin-members";
@@ -61,7 +62,7 @@ export default async function MembersAdminPage({
         ))}
       </nav>
       {unavailable && <p role="alert" className="glass p-5 text-rose-300">No pudimos cargar los miembros.</p>}
-      {!unavailable && !members.length && <p className="glass p-5 text-muted-foreground">No hay miembros en esta vista.</p>}
+      {!unavailable && !members.length && <EmptyState>No hay miembros en esta vista.</EmptyState>}
       {members.length > 0 && (
         <div className="glass overflow-x-auto">
           <table className="w-full min-w-[57rem] text-left text-sm">

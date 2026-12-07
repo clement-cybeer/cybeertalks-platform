@@ -3,7 +3,7 @@ import { MemberAvatar } from "./member-avatar";
 import { Button } from "@/components/ui/button";
 import { cleanWhatsApp, createWhatsAppLink, validLinkedIn, type DirectoryMember } from "@/lib/member-profile";
 
-export function MemberCard({ member }: { member: DirectoryMember }) {
+export function MemberCard({ member, avatarPreview }: { member: DirectoryMember; avatarPreview?: string }) {
   const name = member.full_name.trim();
   const linkedin = validLinkedIn(member.linkedin_url);
   const phone = cleanWhatsApp(member.whatsapp_phone ?? "");
@@ -11,7 +11,7 @@ export function MemberCard({ member }: { member: DirectoryMember }) {
   return (
     <article className="glass flex min-w-0 flex-col gap-5 p-5 sm:p-6">
       <div className="flex items-start gap-4">
-        <MemberAvatar id={member.id} name={name} url={member.avatar_url} />
+        <MemberAvatar id={member.id} name={name} url={member.avatar_url} previewUrl={avatarPreview} />
         <div className="min-w-0">
           <h2 className="font-heading text-lg font-extrabold [overflow-wrap:anywhere]">{name || "Tu nombre"}</h2>
           {member.headline && <p className="mt-1 text-sm text-muted-foreground [overflow-wrap:anywhere]">{member.headline}</p>}

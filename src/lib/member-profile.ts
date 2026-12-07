@@ -7,21 +7,12 @@ export const profileSchema = z.object({
   city: z.string().trim().max(100),
   can_help_with: z.string().trim().max(1000),
   looking_for: z.string().trim().max(1000),
-  linkedin_url: z.string().trim().max(300).refine((value) => {
-    if (!value) return true;
-    try {
-      const url = new URL(value);
-      return url.protocol === "https:" &&
-        !url.username && !url.password && !url.port &&
-        (url.hostname === "linkedin.com" || url.hostname.endsWith(".linkedin.com"));
-    } catch {
-      return false;
-    }
-  }),
+  linkedin_url: z.string().trim().max(300)
+    .transform((value) => value ? validLinkedIn(value) : "")
+    .pipe(z.string().max(300)),
   whatsapp_phone: z.string().trim().max(40)
-    .regex(/^\+?[\d\s().-]*$/)
-    .transform((value) => value.replace(/\D/g, ""))
-    .refine((value) => value === "" || /^[1-9]\d{6,14}$/.test(value)),
+    .transform((value) => value ? cleanWhatsApp(value) : "")
+    .pipe(z.string()),
   show_whatsapp: z.boolean(),
   newsletter_opt_in: z.boolean(),
 }).refine((profile) => !profile.show_whatsapp || Boolean(profile.whatsapp_phone), { path: ["whatsapp_phone"] });
@@ -59,10 +50,25 @@ export function googleAvatar(value: unknown) {
 }
 
 export function validLinkedIn(value: string) {
-  return value && profileSchema.shape.linkedin_url.safeParse(value).success ? value.trim() : null;
+  const input = value.trim();
+  if (!input || /[\s\\]/.test(input) || input.startsWith("/")) return null;
+  try {
+    const url = new URL(`https://${input.replace(/^https?:\/\//i, "")}`);
+    return url.protocol === "https:" && !url.username && !url.password && !url.port &&
+      (url.hostname === "linkedin.com" || url.hostname.endsWith(".linkedin.com")) ? url.href : null;
+  } catch {
+    return null;
+  }
 }
 
 export function cleanWhatsApp(value: string) {
-  const digits = value.replace(/\D/g, "");
+  const input = value.trim();
+  if (!/^\+?[\d\s().-]+$/.test(input)) return null;
+  const digits = input.replace(/\D/g, "").replace(/^00/, "");
   return /^[1-9]\d{6,14}$/.test(digits) ? digits : null;
+}
+
+export function formatWhatsApp(value: string) {
+  const digits = cleanWhatsApp(value);
+  return digits ? `+${digits}` : value;
 }

@@ -1,6 +1,7 @@
-import { marked } from "marked";
-import sanitizeHtml from "sanitize-html";
 import { z } from "zod";
+import { renderMarkdown } from "./markdown.ts";
+
+export { renderMarkdown as renderNewsletterMarkdown };
 
 export const audiences = ["all_opt_in", "active_only", "trial_only"] as const;
 export type Audience = (typeof audiences)[number];
@@ -29,15 +30,6 @@ export type CampaignRecord = {
   delivery_status: "sending" | "sent" | "failed" | "unknown";
 };
 
-export function renderNewsletterMarkdown(markdown: string) {
-  return sanitizeHtml(marked.parse(markdown, { async: false }), {
-    allowedTags: ["p", "h1", "h2", "h3", "h4", "strong", "em", "del", "ul", "ol", "li", "blockquote", "a", "pre", "code", "br", "hr"],
-    allowedAttributes: { a: ["href"] },
-    allowedSchemes: ["https", "http", "mailto"],
-    allowProtocolRelative: false,
-  });
-}
-
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char] ?? char));
 }
@@ -52,7 +44,7 @@ export function formatNewsletter(subject: string, markdown: string, preferencesU
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;background:#141838;border:1px solid #303452;border-radius:16px">
 <tr><td style="padding:28px 28px 14px"><p style="margin:0;color:#f5b82e;font-weight:bold">Cybeertalks</p><h1 style="margin:14px 0 0;font-size:28px">${title}</h1></td></tr>
-<tr><td style="padding:6px 28px 22px;overflow-wrap:anywhere">${renderNewsletterMarkdown(markdown)}</td></tr>
+<tr><td style="padding:6px 28px 22px;overflow-wrap:anywhere">${renderMarkdown(markdown)}</td></tr>
 <tr><td style="border-top:1px solid #303452;padding:18px 28px;color:#b6bed6;font-size:14px;line-height:1.5">Puedes darte de baja en <a style="color:#f5b82e" href="${preferences}">Mi Perfil</a>, desactivando «Recibir la newsletter».</td></tr>
 </table></td></tr></table></body></html>`,
     text: `${subject}\n\n${markdown}\n\nPara darte de baja, desactiva «Recibir la newsletter» en ${preferencesUrl}`,
