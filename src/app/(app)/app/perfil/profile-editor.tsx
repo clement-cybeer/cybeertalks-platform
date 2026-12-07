@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Camera } from "lucide-react";
 import { MemberCard } from "@/components/members/member-card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import type { MemberProfile } from "@/lib/member-profile";
+import { formatWhatsApp, validLinkedIn, type MemberProfile } from "@/lib/member-profile";
 import { saveProfile } from "./actions";
 
 const shortFields = [
@@ -21,11 +21,16 @@ const longFields = [
 ] as const;
 
 export function ProfileEditor({ userId, initialProfile }: { userId: string; initialProfile: MemberProfile }) {
-  const [profile, setProfile] = useState(initialProfile);
+  const [profile, setProfile] = useState(() => ({ ...initialProfile, whatsapp_phone: formatWhatsApp(initialProfile.whatsapp_phone) }));
+  const [avatarPreview, setAvatarPreview] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [feedback, setFeedback] = useState<{ success: boolean; message: string }>();
   const fileInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => () => {
+    if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+  }, [avatarPreview]);
 
   function setField<K extends keyof MemberProfile>(key: K, value: MemberProfile[K]) {
     setProfile((current) => ({ ...current, [key]: value }));
@@ -38,7 +43,7 @@ export function ProfileEditor({ userId, initialProfile }: { userId: string; init
     try {
       const result = await saveProfile(profile);
       setFeedback(result);
-      if (result.success) setProfile((current) => ({ ...current, ...result.profile }));
+      if (result.success) setProfile((current) => ({ ...current, ...result.profile, whatsapp_phone: formatWhatsApp(result.profile.whatsapp_phone) }));
     } catch {
       setFeedback({ success: false, message: "No pudimos guardar tu perfil. Inténtalo de nuevo." });
     } finally {
@@ -55,6 +60,7 @@ export function ProfileEditor({ userId, initialProfile }: { userId: string; init
       return;
     }
 
+    setAvatarPreview(URL.createObjectURL(file));
     setUploading(true);
     setFeedback(undefined);
     try {
@@ -63,8 +69,9 @@ export function ProfileEditor({ userId, initialProfile }: { userId: string; init
       if (response.ok) setField("avatar_url", result.avatar_url);
       setFeedback({ success: response.ok, message: result.message });
     } catch {
-      setFeedback({ success: false, message: "No pudimos subir la foto." });
+      setFeedback({ success: false, message: "No pudimos guardar la foto. Puedes volver a intentarlo." });
     } finally {
+      setAvatarPreview(undefined);
       setUploading(false);
     }
   }
@@ -95,12 +102,14 @@ export function ProfileEditor({ userId, initialProfile }: { userId: string; init
             </label>
           ))}
           <label className="grid gap-2 text-sm font-medium">LinkedIn
-            <input className="field" type="url" maxLength={300} placeholder="https://www.linkedin.com/in/tu-perfil"
-              value={profile.linkedin_url} onChange={(event) => setField("linkedin_url", event.target.value)} />
+            <input className="field" type="text" inputMode="url" maxLength={300} placeholder="https://www.linkedin.com/in/tu-perfil"
+              value={profile.linkedin_url} onChange={(event) => setField("linkedin_url", event.target.value)}
+              onBlur={() => setField("linkedin_url", validLinkedIn(profile.linkedin_url) ?? profile.linkedin_url)} />
           </label>
           <label className="grid gap-2 text-sm font-medium">Teléfono de WhatsApp
             <input className="field" type="tel" maxLength={40} placeholder="+34 600 000 000"
-              value={profile.whatsapp_phone} onChange={(event) => setField("whatsapp_phone", event.target.value)} />
+              value={profile.whatsapp_phone} onChange={(event) => setField("whatsapp_phone", event.target.value)}
+              onBlur={() => setField("whatsapp_phone", formatWhatsApp(profile.whatsapp_phone))} />
           </label>
           <label className="flex items-center justify-between gap-4 text-sm">
             <span><span className="block font-medium">Mostrar WhatsApp</span>
@@ -115,9 +124,9 @@ export function ProfileEditor({ userId, initialProfile }: { userId: string; init
         </fieldset>
         {feedback && <p role={feedback.success ? "status" : "alert"} className={`mt-4 text-sm ${feedback.success ? "text-emerald-300" : "text-rose-300"}`}>{feedback.message}</p>}
       </form>
-      <div className="xl:sticky xl:top-8">
+      <div className="order-first xl:sticky xl:top-8 xl:order-none">
         <h2 className="mb-3 text-sm font-semibold text-muted-foreground">Vista previa de tu tarjeta</h2>
-        <MemberCard member={{
+        <MemberCard avatarPreview={avatarPreview} member={{
           id: userId,
           full_name: profile.full_name,
           headline: profile.headline,

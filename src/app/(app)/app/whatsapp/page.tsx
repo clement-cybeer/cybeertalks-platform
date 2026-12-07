@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/empty-state";
 import { MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { requireMember } from "@/lib/supabase/membership";
@@ -14,7 +15,7 @@ export default async function WhatsAppPage() {
       <h1 className="font-heading text-4xl font-extrabold tracking-tight">Grupos de WhatsApp</h1>
       <p className="mt-3 text-muted-foreground">Únete a las conversaciones del bar que más te interesen.</p>
       {error && <p role="alert" className="glass mt-8 p-5 text-rose-300">No pudimos cargar los grupos. Vuelve a intentarlo.</p>}
-      {!error && groups.length === 0 && <p className="glass mt-8 p-5 text-muted-foreground">Aún no hay grupos activos.</p>}
+      {!error && groups.length === 0 && <EmptyState className="mt-8">Aún no hay grupos activos.</EmptyState>}
       {!error && groups.length > 0 && (
         <div className="mt-8 grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
           {groups.map((group) => {

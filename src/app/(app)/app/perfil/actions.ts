@@ -11,7 +11,7 @@ export async function saveProfile(input: unknown) {
     const field = result.error.issues[0]?.path[0];
     const message = field === "whatsapp_phone"
       ? "Introduce un número con prefijo internacional para mostrar WhatsApp."
-      : field === "linkedin_url" ? "Introduce una URL de LinkedIn válida (https://)."
+      : field === "linkedin_url" ? "Introduce una dirección válida de linkedin.com."
       : "Revisa los campos y asegúrate de indicar tu nombre.";
     return { success: false, message } as const;
   }

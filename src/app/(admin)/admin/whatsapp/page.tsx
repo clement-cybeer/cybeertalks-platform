@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/empty-state";
 import { requireAdmin } from "@/lib/supabase/access";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { WhatsAppGroup } from "@/lib/whatsapp-groups";
@@ -31,7 +32,7 @@ export default async function WhatsAppAdminPage() {
             </section>
             <section className="space-y-3" aria-labelledby="existing-groups">
               <h2 className="font-heading text-xl font-bold" id="existing-groups">Grupos existentes</h2>
-              {groups.length === 0 && <p className="glass p-5 text-muted-foreground">Aún no hay grupos.</p>}
+              {groups.length === 0 && <EmptyState>Aún no hay grupos.</EmptyState>}
               {groups.map((group) => (
                 <details key={group.id} className="glass p-5">
                   <summary className="cursor-pointer font-semibold">

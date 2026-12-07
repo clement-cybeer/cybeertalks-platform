@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { MemberCard } from "@/components/members/member-card";
@@ -53,7 +54,7 @@ export function Directory({ members }: { members: DirectoryMember[] }) {
       <p className="my-4 text-sm text-muted-foreground" role="status">{visible.length} {visible.length === 1 ? "miembro" : "miembros"}</p>
       {visible.length
         ? <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">{visible.map((member) => <MemberCard key={member.id} member={member} />)}</div>
-        : <p className="glass p-5 text-muted-foreground">No hay perfiles que coincidan con esta búsqueda.</p>}
+        : <EmptyState>No hay perfiles que coincidan con esta búsqueda.</EmptyState>}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { useState } from "react";
 import Image from "next/image";
 import { Download, ExternalLink, FileText, Play, Search } from "lucide-react";
@@ -38,7 +39,7 @@ export function ResourceLibrary({ resources }: { resources: ResourceCardData[] }
         <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
           {visible.map((resource) => <ResourceCard key={resource.id} resource={resource} />)}
         </div>
-      ) : <p className="glass p-5 text-muted-foreground" role="status">No hay recursos que coincidan con esta búsqueda.</p>}
+      ) : <EmptyState>No hay recursos que coincidan con esta búsqueda.</EmptyState>}
     </div>
   );
 }

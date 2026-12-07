@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/empty-state";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/supabase/access";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -61,7 +62,7 @@ export default async function ApplicationsPage({
           </table>
         </div>
       ) : (
-        <p className="glass p-6 text-muted-foreground">No hay solicitudes en esta vista.</p>
+        <EmptyState>No hay solicitudes en esta vista.</EmptyState>
       )}
       {!unavailable && (page > 1 || page * pageSize < total) && (
         <nav aria-label="Páginas de solicitudes" className="mt-5 flex items-center gap-4 text-sm">

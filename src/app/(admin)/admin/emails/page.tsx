@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/empty-state";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/supabase/access";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -33,7 +34,7 @@ export default async function EmailsAdminPage({ searchParams }: { searchParams: 
       <section className="mt-10">
         <h2 className="mb-4 font-heading text-2xl font-bold">Historial de campañas</h2>
         {unavailable && <p role="alert" className="glass p-5 text-rose-300">No pudimos cargar el historial.</p>}
-        {!unavailable && campaigns.length === 0 && <p className="glass p-5 text-muted-foreground">No hay campañas en esta página.</p>}
+        {!unavailable && campaigns.length === 0 && <EmptyState>No hay campañas en esta página.</EmptyState>}
         {campaigns.length > 0 && (
           <div className="glass overflow-x-auto">
             <table className="w-full min-w-[39rem] text-left text-sm">

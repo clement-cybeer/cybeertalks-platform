@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/empty-state";
 import { requireAdmin } from "@/lib/supabase/access";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Resource } from "@/lib/resources";
@@ -26,7 +27,7 @@ export default async function AdminResourcesPage() {
           <section className="glass p-6"><h2 className="mb-5 font-heading text-xl font-bold">Nuevo recurso</h2><ResourceEditor /></section>
           <section className="space-y-3">
             <h2 className="font-heading text-xl font-bold">Recursos existentes</h2>
-            {!resources.length && <p className="glass p-5 text-muted-foreground">Aún no hay recursos.</p>}
+            {!resources.length && <EmptyState>Aún no hay recursos.</EmptyState>}
             {resources.map((resource) => (
               <details key={resource.id} className="glass p-5">
                 <summary className="cursor-pointer font-semibold [overflow-wrap:anywhere]">{resource.title} <span className="text-sm font-normal text-muted-foreground">· {resource.is_published ? "Publicado" : "Borrador"}</span></summary>
