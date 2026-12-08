@@ -64,9 +64,8 @@ body {
 
 .hero-glow {
   background:
-    radial-gradient(ellipse at 68% 0%, #3b21a8a6, transparent 62%),
-    radial-gradient(ellipse at 0% 50%, #281475, transparent 63%),
-    linear-gradient(180deg, #120b33, #0d0826);
+    radial-gradient(ellipse at 68% 0%, #5939ed80, transparent 63%),
+    linear-gradient(155deg, #3B1FA8 0%, #24126B 52%, #120A33 100%);
 }
 
 .podcast-glow {

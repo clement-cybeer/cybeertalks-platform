@@ -1,8 +1,8 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
 import { Beer, CalendarDays, Check, FolderOpen, Globe2, MapPin, MessageCircle, Mic, Play, Video, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ApplicationForm } from "./application-form";
+import { NeonBar, PodcastArtwork } from "./landing-illustrations";
 
 const activities = [
   { title: "Ciberbirras online", detail: "Martes y miércoles a las 18:00. Trae lo que estés bebiendo y lo que te ronde la cabeza.", Icon: Beer },
@@ -44,12 +44,12 @@ export default function LandingPage() {
 
   return (
     <>
-      <section className="hero-glow border-b border-hairline">
+      <section className="hero-glow border-b border-white/15">
         <div className="shell grid items-center gap-9 py-14 sm:py-20 lg:grid-cols-[1fr_1fr] lg:gap-10 lg:py-24">
           <div>
             <p className="inline-flex rounded-full border border-primary/25 bg-primary/10 px-4 py-2 text-sm font-medium text-primary">· cañas, charlas y cero corbatas ·</p>
-            <h1 className="mt-6 font-heading text-[clamp(2.5rem,5.5vw,5.15rem)] leading-[1.05] font-extrabold tracking-[-0.075em]">
-              El bar virtual de los <span className="block text-primary">emprendedores.</span>
+            <h1 className="mt-6 font-heading text-[clamp(2rem,8.2vw,3.8rem)] leading-[1.08] font-extrabold tracking-[-0.038em] lg:text-[clamp(3.1rem,4.7vw,4.25rem)]">
+              <span className="block text-balance">El bar virtual de los</span> <span className="block text-primary">emprendedores.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
               Para autónomos y pymes que curran desde casa y echan de menos algo tan sencillo como echar una caña con gente que entiende su día a día.
@@ -60,13 +60,9 @@ export default function LandingPage() {
             </div>
             <p className="mt-7 border-t border-hairline pt-4 text-sm font-medium text-muted-foreground">Unos 80 miembros · 5 ciudades · 1 barra</p>
           </div>
-          <div className="overflow-hidden rounded-3xl border border-hairline bg-surface/75 shadow-[0_26px_75px_#08041c80]">
-            <div className="relative aspect-[1.45] sm:aspect-video lg:aspect-[1.45]">
-              <Image src="/images/hero-bar.png" alt="Interior de un bar iluminado en ámbar y azul" fill priority
-                sizes="(min-width: 1024px) 48vw, 95vw" className="object-cover" />
-              <div className="absolute inset-0 bg-linear-to-t from-surface/90 via-night/15 to-transparent" aria-hidden />
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline px-4 py-4 sm:px-6">
+          <div className="overflow-hidden rounded-3xl border border-white/15 bg-surface/75 shadow-[0_26px_75px_#08041c80]">
+            <NeonBar />
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/15 px-4 py-4 sm:px-6">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/12 text-primary"><Beer size={21} aria-hidden /></span>
                 <div>
@@ -97,7 +93,7 @@ export default function LandingPage() {
           <SectionTitle>Qué pasa en el bar</SectionTitle>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {activities.map(({ title, detail, Icon }) => (
-              <article key={title} className="glass p-6 transition-colors hover:border-primary/40 motion-safe:transition motion-safe:hover:-translate-y-1">
+              <article key={title} className="glass border-white/15 p-6 transition-colors hover:border-primary/40 motion-safe:transition motion-safe:hover:-translate-y-1">
                 <span className="grid size-11 place-items-center rounded-xl border border-primary/15 bg-primary/10 text-primary"><Icon size={22} aria-hidden /></span>
                 <h3 className="mt-5 font-heading text-xl font-bold">{title}</h3>
                 <p className="mt-2 max-w-md leading-relaxed text-muted-foreground">{detail}</p>
@@ -131,8 +127,7 @@ export default function LandingPage() {
             </ul>
             <Button asChild className="mt-7 gap-2 rounded-full"><a href={podcastUrl}><Play size={16} aria-hidden /> Buscar en YouTube</a></Button>
           </div>
-          <Image src="/images/podcast-cover.png" alt="Portada del podcast de Cybeertalks" width={512} height={512}
-            sizes="(min-width: 768px) 256px, 224px" className="w-full max-w-56 rounded-2xl border border-white/15 shadow-xl md:max-w-none" />
+          <PodcastArtwork />
         </div>
       </section>
 
@@ -140,7 +135,7 @@ export default function LandingPage() {
         <SectionTitle>Cómo se entra</SectionTitle>
         <ol className="mt-8 grid gap-4 md:grid-cols-3">
           {steps.map(({ title, detail }, index) => (
-            <li key={title} className="glass p-6">
+            <li key={title} className="glass border-white/15 p-6">
               <p className="font-heading text-5xl font-extrabold text-primary">{String(index + 1).padStart(2, "0")}</p>
               <h3 className="mt-4 font-heading text-xl font-bold">{title}</h3>
               <p className="mt-2 leading-relaxed text-muted-foreground">{detail}</p>
