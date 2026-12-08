@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { Beer, CalendarDays, Check, Clock3, FolderOpen, Globe2, MapPin, MessageCircle, Mic, Play, UsersRound, Video, X } from "lucide-react";
+import { Beer, CalendarDays, Check, FolderOpen, Globe2, MapPin, MessageCircle, Mic, Play, Video, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ApplicationForm } from "./application-form";
 
@@ -44,35 +44,37 @@ export default function LandingPage() {
 
   return (
     <>
-      <section className="hero-glow border-b border-white/10">
-        <div className="shell grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-[1.14fr_0.86fr] lg:gap-14 lg:py-28">
+      <section className="hero-glow border-b border-hairline">
+        <div className="shell grid items-center gap-9 py-14 sm:py-20 lg:grid-cols-[1fr_1fr] lg:gap-10 lg:py-24">
           <div>
             <p className="inline-flex rounded-full border border-primary/25 bg-primary/10 px-4 py-2 text-sm font-medium text-primary">· cañas, charlas y cero corbatas ·</p>
-            <h1 className="mt-6 max-w-3xl font-heading text-[clamp(2.85rem,6.1vw,5.55rem)] leading-[1.05] font-extrabold tracking-[-0.075em]">
-              El bar virtual de los <span className="text-primary">emprendedores.</span>
+            <h1 className="mt-6 font-heading text-[clamp(2.5rem,5.5vw,5.15rem)] leading-[1.05] font-extrabold tracking-[-0.075em]">
+              El bar virtual de los <span className="block text-primary">emprendedores.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
               Para autónomos y pymes que curran desde casa y echan de menos algo tan sencillo como echar una caña con gente que entiende su día a día.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild className="h-12 px-6"><a href="#solicitud">Pedir entrada</a></Button>
-              <Button asChild variant="outline" className="h-12 border-white/15 bg-white/5 px-6"><a href="#que-es">Qué es esto</a></Button>
+              <Button asChild className="h-12 rounded-full px-6"><a href="#solicitud">Pedir entrada</a></Button>
+              <Button asChild variant="outline" className="h-12 rounded-full border-white/15 bg-night/45 px-6"><a href="#que-es">Qué es esto</a></Button>
             </div>
+            <p className="mt-7 border-t border-hairline pt-4 text-sm font-medium text-muted-foreground">Unos 80 miembros · 5 ciudades · 1 barra</p>
           </div>
-          <div className="relative min-h-[25rem] overflow-hidden rounded-3xl border border-white/15 bg-[#141838] shadow-[0_28px_80px_#050613a6] sm:min-h-[30rem]">
-            <Image src="/images/hero-bar.png" alt="Interior de un bar iluminado en ámbar y azul" fill priority
-              sizes="(min-width: 1024px) 44vw, 95vw" className="object-cover" />
-            <div className="absolute inset-0 bg-linear-to-t from-[#090b20] via-[#090b20]/20 to-transparent" aria-hidden />
-            <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/15 bg-[#141838]/90 p-4 backdrop-blur-md sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-80">
-              <div className="flex items-center gap-3">
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><Beer size={21} aria-hidden /></span>
+          <div className="overflow-hidden rounded-3xl border border-hairline bg-surface/75 shadow-[0_26px_75px_#08041c80]">
+            <div className="relative aspect-[1.45] sm:aspect-video lg:aspect-[1.45]">
+              <Image src="/images/hero-bar.png" alt="Interior de un bar iluminado en ámbar y azul" fill priority
+                sizes="(min-width: 1024px) 48vw, 95vw" className="object-cover" />
+              <div className="absolute inset-0 bg-linear-to-t from-surface/90 via-night/15 to-transparent" aria-hidden />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline px-4 py-4 sm:px-6">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/12 text-primary"><Beer size={21} aria-hidden /></span>
                 <div>
-                  <p className="text-sm font-medium text-primary">Próxima Ciberbirra</p>
-                  <p className="mt-1 font-heading font-bold">Martes y miércoles</p>
-                  <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Clock3 size={14} aria-hidden /> 18:00 · hora peninsular</p>
+                  <p className="text-sm font-bold text-primary">Próxima Ciberbirra</p>
+                  <p className="mt-1 text-sm text-muted-foreground">Martes y miércoles · 18:00h</p>
                 </div>
               </div>
-              <p className="mt-3 flex items-center gap-2 border-t border-white/10 pt-3 text-sm text-muted-foreground"><UsersRound size={16} className="text-primary" aria-hidden /> Unos 80 miembros en el bar</p>
+              <Button asChild className="h-9 rounded-full px-4"><a href="#solicitud">Reservar</a></Button>
             </div>
           </div>
         </div>
@@ -86,16 +88,16 @@ export default function LandingPage() {
         <div className="space-y-4 text-lg leading-relaxed text-muted-foreground">
           <p>Le decimos <strong className="font-semibold text-white">la secta empresarial</strong>. Somos unos 80 entre Madrid, Barcelona, Lanzarote, Toronto y Nápoles. Cada cual con su negocio, sus marrones y su manera de tirar para adelante.</p>
           <p>A veces hablamos de presupuestos, clientes y facturas. Otras, de que llevamos tres días sin salir de casa. Nos pasamos por el bar para escucharnos, echarnos un cable y reírnos un rato.</p>
-          <p className="flex items-center gap-2 text-sm text-primary"><Globe2 size={17} aria-hidden /> Cinco ciudades, una misma barra.</p>
+          <p className="flex items-center gap-2 text-base font-semibold text-primary"><Globe2 size={17} aria-hidden /> Cinco ciudades, una misma barra.</p>
         </div>
       </section>
 
-      <section id="que-hacemos" className="border-y border-white/10 bg-white/[0.025]">
+      <section id="que-hacemos" className="border-y border-white/10 bg-night/55">
         <div className="shell py-16 sm:py-22">
           <SectionTitle>Qué pasa en el bar</SectionTitle>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {activities.map(({ title, detail, Icon }, index) => (
-              <article key={title} className={`glass p-6 transition-colors hover:border-primary/40 motion-safe:transition motion-safe:hover:-translate-y-1 ${index === 0 || index === 5 ? "lg:col-span-2" : ""}`}>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {activities.map(({ title, detail, Icon }) => (
+              <article key={title} className="glass p-6 transition-colors hover:border-primary/40 motion-safe:transition motion-safe:hover:-translate-y-1">
                 <span className="grid size-11 place-items-center rounded-xl border border-primary/15 bg-primary/10 text-primary"><Icon size={22} aria-hidden /></span>
                 <h3 className="mt-5 font-heading text-xl font-bold">{title}</h3>
                 <p className="mt-2 max-w-md leading-relaxed text-muted-foreground">{detail}</p>
@@ -108,11 +110,11 @@ export default function LandingPage() {
       <section id="para-quien" className="shell py-16 sm:py-22">
         <SectionTitle>¿Es tu sitio?</SectionTitle>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
-          <article className="glass border-emerald-300/25 p-6 sm:p-8">
+          <article className="glass border-emerald-300/25 bg-emerald-400/7 p-6 sm:p-8">
             <h3 className="font-heading text-2xl font-bold text-emerald-300">Para quién sí</h3>
             <ul className="mt-5 space-y-4">{fit.map((item) => <li key={item} className="flex gap-3 text-muted-foreground"><Check size={18} className="mt-1 shrink-0 text-emerald-300" aria-hidden />{item}</li>)}</ul>
           </article>
-          <article className="glass border-rose-300/25 p-6 sm:p-8">
+          <article className="glass border-rose-300/25 bg-rose-400/7 p-6 sm:p-8">
             <h3 className="font-heading text-2xl font-bold text-rose-300">Para quién no</h3>
             <ul className="mt-5 space-y-4">{notFit.map((item) => <li key={item} className="flex gap-3 text-muted-foreground"><X size={18} className="mt-1 shrink-0 text-rose-300" aria-hidden />{item}</li>)}</ul>
           </article>
@@ -120,14 +122,14 @@ export default function LandingPage() {
       </section>
 
       <section id="podcast" className="shell">
-        <div className="podcast-glow grid items-center gap-7 rounded-3xl border border-primary/20 p-7 sm:p-12 md:grid-cols-[1fr_minmax(11rem,16rem)]">
+        <div className="podcast-glow grid items-center gap-7 rounded-3xl border border-primary/20 p-7 sm:p-12 md:grid-cols-[1fr_minmax(11rem,19rem)]">
           <div>
             <p className="mb-3 text-sm font-semibold text-primary">Podcast de Cybeertalks</p>
             <SectionTitle>Un tema. Tres curros.<br />Cero expertos oficiales.</SectionTitle>
             <ul className="mt-6 flex flex-wrap gap-2">
               {["30 minutos", "Rotamos cada capítulo", "Sin presentador"].map((item) => <li key={item} className="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-sm text-muted-foreground">{item}</li>)}
             </ul>
-            <Button asChild className="mt-7 gap-2"><a href={podcastUrl}><Play size={16} aria-hidden /> {process.env.PODCAST_YOUTUBE_URL ? "Ver en YouTube" : "Buscar en YouTube"}</a></Button>
+            <Button asChild className="mt-7 gap-2 rounded-full"><a href={podcastUrl}><Play size={16} aria-hidden /> Buscar en YouTube</a></Button>
           </div>
           <Image src="/images/podcast-cover.png" alt="Portada del podcast de Cybeertalks" width={512} height={512}
             sizes="(min-width: 768px) 256px, 224px" className="w-full max-w-56 rounded-2xl border border-white/15 shadow-xl md:max-w-none" />
@@ -139,7 +141,7 @@ export default function LandingPage() {
         <ol className="mt-8 grid gap-4 md:grid-cols-3">
           {steps.map(({ title, detail }, index) => (
             <li key={title} className="glass p-6">
-              <p className="font-heading text-3xl font-extrabold text-primary">{String(index + 1).padStart(2, "0")}</p>
+              <p className="font-heading text-5xl font-extrabold text-primary">{String(index + 1).padStart(2, "0")}</p>
               <h3 className="mt-4 font-heading text-xl font-bold">{title}</h3>
               <p className="mt-2 leading-relaxed text-muted-foreground">{detail}</p>
             </li>
@@ -147,7 +149,7 @@ export default function LandingPage() {
         </ol>
       </section>
 
-      <section id="solicitud" className="border-t border-white/10 bg-white/[0.025]">
+      <section id="solicitud" className="border-t border-white/10 bg-night/55">
         <div className="shell grid items-start gap-8 py-16 sm:py-22 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
           <div>
             <SectionTitle>Pide tu primera caña</SectionTitle>

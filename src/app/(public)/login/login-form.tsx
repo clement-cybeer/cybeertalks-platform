@@ -1,15 +1,55 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 
+function magicLinkError(error: unknown) {
+  const details = typeof error === "object" && error !== null ? error : {};
+  const code = "code" in details ? details.code : undefined;
+  const status = "status" in details ? details.status : undefined;
+  if (status === 429 || code === "over_email_send_rate_limit" || code === "over_request_rate_limit") {
+    return "Demasiados intentos en pocos minutos. Prueba con Google o espera un momento.";
+  }
+  if (code === "email_address_invalid" || code === "validation_failed") {
+    return "Revisa que la dirección de correo esté bien escrita.";
+  }
+  if (!navigator.onLine || error instanceof TypeError) {
+    return "No pudimos conectar. Comprueba tu conexión e inténtalo de nuevo.";
+  }
+  return "No pudimos enviar el enlace. Inténtalo de nuevo o continúa con Google.";
+}
+
 export function LoginForm() {
   const configured = Boolean(getSupabaseConfig());
   const [pending, setPending] = useState<"google" | "email">();
   const [feedback, setFeedback] = useState<{ success: boolean; message: string }>();
+
+  const googleAttempt = useRef(0);
+  const redirectTimeout = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    function resetGoogle() {
+      googleAttempt.current += 1;
+      window.clearTimeout(redirectTimeout.current);
+      setPending((current) => current === "google" ? undefined : current);
+    }
+
+    function onVisibilityChange() {
+      if (document.visibilityState === "visible") resetGoogle();
+    }
+
+    window.addEventListener("pageshow", resetGoogle);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      googleAttempt.current += 1;
+      window.clearTimeout(redirectTimeout.current);
+      window.removeEventListener("pageshow", resetGoogle);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, []);
 
   function redirectTo() {
     return new URL("/auth/callback", window.location.origin).href;
@@ -18,16 +58,30 @@ export function LoginForm() {
   async function signInWithGoogle() {
     if (!configured || pending) return;
 
+    const attempt = ++googleAttempt.current;
     setPending("google");
     setFeedback(undefined);
     try {
-      const { error } = await createClient().auth.signInWithOAuth({
+      const { data, error } = await createClient().auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: redirectTo() },
+        options: { redirectTo: redirectTo(), skipBrowserRedirect: true },
       });
+      if (attempt !== googleAttempt.current) return;
       if (error) throw error;
-    } catch {
-      setFeedback({ success: false, message: "No pudimos iniciar sesión con Google. Vuelve a intentarlo." });
+      if (!data.url) throw new Error("Google no devolvió una URL de acceso.");
+
+      window.location.assign(data.url);
+      redirectTimeout.current = window.setTimeout(() => {
+        if (attempt !== googleAttempt.current || document.visibilityState !== "visible") return;
+        setPending(undefined);
+        setFeedback({ success: false, message: "No se abrió Google. Vuelve a intentarlo o pide un Magic Link." });
+      }, 8000);
+    } catch (error) {
+      if (attempt !== googleAttempt.current) return;
+      const detail = error instanceof Error ? error.message : undefined;
+      setFeedback({ success: false, message: detail
+        ? `No pudimos iniciar sesión con Google. ${detail}`
+        : "No pudimos iniciar sesión con Google. Vuelve a intentarlo." });
       setPending(undefined);
     }
   }
@@ -47,8 +101,9 @@ export function LoginForm() {
       if (error) throw error;
 
       setFeedback({ success: true, message: "Revisa tu correo y abre el enlace en este navegador." });
-    } catch {
-      setFeedback({ success: false, message: "No se pudo enviar el enlace. Inténtalo de nuevo." });
+    } catch (error) {
+      console.warn("No se pudo enviar el Magic Link", error);
+      setFeedback({ success: false, message: magicLinkError(error) });
     } finally {
       setPending(undefined);
     }

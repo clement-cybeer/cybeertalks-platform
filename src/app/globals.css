@@ -5,6 +5,9 @@
 @theme inline {
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-heading: var(--font-jakarta), system-ui, sans-serif;
+  --color-night: var(--night);
+  --color-surface: var(--surface);
+  --color-hairline: var(--hairline);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
@@ -17,13 +20,16 @@
 
 :root {
   color-scheme: dark;
-  --background: #0b0e26;
+  --background: #120b33;
+  --night: #0d0826;
+  --surface: #1e154a;
+  --hairline: rgb(255 255 255 / 8%);
   --foreground: #f8fafc;
   --primary: #f5b82e;
   --primary-foreground: #191223;
-  --accent: #22264b;
-  --muted-foreground: #b6bed6;
-  --input: #414767;
+  --accent: #302161;
+  --muted-foreground: #c7bfdf;
+  --input: #50426f;
   --ring: #f5b82e;
 }
 
@@ -45,7 +51,7 @@ body {
 }
 
 @utility glass {
-  @apply rounded-2xl border border-white/10 bg-[#141838]/80;
+  @apply rounded-2xl border border-hairline bg-surface/75;
 }
 
 @utility field {
@@ -58,18 +64,13 @@ body {
 
 .hero-glow {
   background:
-    radial-gradient(ellipse at 79% 45%, #27265b 0%, transparent 52%),
-    radial-gradient(ellipse at 22% 0%, #171a43 0%, transparent 54%);
-}
-
-.community-preview {
-  background:
-    radial-gradient(ellipse at 88% 0%, #57402790, transparent 55%),
-    linear-gradient(140deg, #1d2148, #121632 76%);
+    radial-gradient(ellipse at 68% 0%, #3b21a8a6, transparent 62%),
+    radial-gradient(ellipse at 0% 50%, #281475, transparent 63%),
+    linear-gradient(180deg, #120b33, #0d0826);
 }
 
 .podcast-glow {
   background:
-    radial-gradient(ellipse at 85% 50%, #51372390, transparent 55%),
-    linear-gradient(105deg, #1d2148, #181733);
+    radial-gradient(ellipse at 94% 40%, #902e695c, transparent 58%),
+    linear-gradient(125deg, #291a62, #1a103f 72%);
 }

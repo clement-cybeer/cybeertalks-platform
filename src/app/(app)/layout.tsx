@@ -10,7 +10,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[14rem_minmax(0,1fr)]">
-      <aside className="border-b border-white/10 bg-[#141838]/80 p-5 lg:sticky lg:top-0 lg:h-dvh lg:border-r lg:border-b-0">
+      <aside className="border-b border-white/10 bg-surface/75 p-5 lg:sticky lg:top-0 lg:h-dvh lg:border-r lg:border-b-0">
         <Brand href="/app" />
         <MemberNav admin={admin} />
       </aside>
