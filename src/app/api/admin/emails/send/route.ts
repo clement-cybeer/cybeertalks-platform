@@ -23,9 +23,14 @@ export async function POST(request: Request) {
     if (!result.success) return reply("Revisa el asunto, el cuerpo y la audiencia.", 400);
     const { requestId, subject, body_markdown, audience, mode } = result.data;
     const test = mode === "test";
+    const missing = ["SITE_URL", "RESEND_API_KEY", "RESEND_FROM_EMAIL"].filter((key) => !process.env[key]?.trim());
+    if (missing.length) {
+      console.error("Newsletter configuration is incomplete", { missing });
+      return reply(`Falta configurar ${missing.join(", ")} para enviar newsletters.`, 503);
+    }
     const db = createAdminClient();
-    const site = new URL(requiredEnv("SITE_URL"));
-    if (!["https:", "http:"].includes(site.protocol) || site.username || site.password) {
+    const site = URL.parse(requiredEnv("SITE_URL"));
+    if (!site || !["https:", "http:"].includes(site.protocol) || site.username || site.password) {
       return reply("Configura la URL pública de Cybeertalks antes de enviar.", 503);
     }
     const preferencesUrl = new URL("/app/perfil", site).href;
@@ -69,6 +74,8 @@ export async function POST(request: Request) {
     const options = { idempotencyKey: `newsletter-${requestId}` };
     let status: "sent" | "failed" | "unknown" = "unknown";
     let providerLimited = false;
+    let unverifiedDomain = false;
+    let invalidCredentials = false;
     try {
       const emails = recipients.map((to) => ({
         from: fromEmail,
@@ -80,13 +87,18 @@ export async function POST(request: Request) {
       const delivery = await client.batch.send(emails, { ...options, batchValidation: "strict" });
       if (delivery.error) {
         const code = delivery.error.statusCode;
-        providerLimited = code === 429;
-        if (code && code >= 400 && code < 500 && code !== 409) status = "failed";
+        console.error("Resend rejected newsletter", { requestId, error: delivery.error });
+        providerLimited = code === 429 || ["rate_limit_exceeded", "daily_quota_exceeded", "monthly_quota_exceeded"].includes(delivery.error.name);
+        unverifiedDomain = /domain.*(?:not verified|unverified)|verify.*domain/i.test(delivery.error.message);
+        invalidCredentials = ["invalid_api_key", "missing_api_key", "restricted_api_key"].includes(delivery.error.name);
+        if (unverifiedDomain || invalidCredentials || providerLimited || (code && code >= 400 && code < 500 && code !== 409)) {
+          status = "failed";
+        }
       } else if (delivery.data?.data.length === recipients.length) {
         status = "sent";
       }
-    } catch {
-      console.error("Email campaign delivery could not be confirmed", requestId);
+    } catch (error) {
+      console.error("Email campaign delivery could not be confirmed", { requestId, error });
     }
 
     const { error: saveError } = await db.from("email_campaigns").update({
@@ -97,6 +109,8 @@ export async function POST(request: Request) {
       return reply("El envío quedó sin confirmar. Consulta el registro antes de repetirlo.", 503);
     }
     if (providerLimited) return reply("Resend ha alcanzado su límite de envío. Inténtalo más tarde.", 429);
+    if (unverifiedDomain) return reply("Resend no ha verificado el dominio de RESEND_FROM_EMAIL. Verifícalo en Resend o usa un remitente de un dominio verificado.", 502);
+    if (invalidCredentials) return reply("Resend rechazó la clave de envío. Revisa RESEND_API_KEY y sus permisos.", 502);
     if (status === "failed") return reply("Resend rechazó el envío. Revisa la configuración del remitente.", 502);
 
     return reply(test ? "Prueba enviada a tu correo." : `Campaña aceptada por Resend para ${recipients.length} destinatarios.`);

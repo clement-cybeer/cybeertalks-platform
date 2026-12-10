@@ -8,6 +8,7 @@ export const postSchema = z.object({
 });
 
 export type Post = z.infer<typeof postSchema> & {
+  content_format: "markdown" | "html";
   id: string;
   slug: string;
   cover_url: string | null;

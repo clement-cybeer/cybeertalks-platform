@@ -3,7 +3,7 @@ import { MemberAvatar } from "./member-avatar";
 import { Button } from "@/components/ui/button";
 import { cleanWhatsApp, createWhatsAppLink, validLinkedIn, type DirectoryMember } from "@/lib/member-profile";
 
-export function MemberCard({ member, avatarPreview }: { member: DirectoryMember; avatarPreview?: string }) {
+export function MemberCard({ member, avatarPreview, details }: { member: DirectoryMember; avatarPreview?: string; details?: { email: string | null; lookingFor: string } }) {
   const name = member.full_name.trim();
   const linkedin = validLinkedIn(member.linkedin_url);
   const phone = cleanWhatsApp(member.whatsapp_phone ?? "");
@@ -25,6 +25,18 @@ export function MemberCard({ member, avatarPreview }: { member: DirectoryMember;
         <div className="border-t border-white/10 pt-4">
           <p className="text-sm font-semibold">En qué puedo ayudar</p>
           <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">{member.can_help_with}</p>
+        </div>
+      )}
+      {details?.lookingFor && (
+        <div className="border-t border-white/10 pt-4">
+          <p className="text-sm font-semibold">Qué busco</p>
+          <p className="mt-1.5 whitespace-pre-wrap text-sm text-muted-foreground [overflow-wrap:anywhere]">{details.lookingFor}</p>
+        </div>
+      )}
+      {details?.email && (
+        <div className="border-t border-white/10 pt-4">
+          <p className="text-sm font-semibold">Email</p>
+          <a className="text-sm text-primary [overflow-wrap:anywhere] hover:underline" href={`mailto:${details.email}`}>{details.email}</a>
         </div>
       )}
       {(linkedin || phone) && (

@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import type { DirectoryMember } from "@/lib/member-profile";
 import { memberChangeSchema } from "@/lib/admin-members";
 import { requireAdmin } from "@/lib/supabase/access";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -45,4 +47,16 @@ export async function changeMember(input: unknown) {
   } catch {
     return failure;
   }
+}
+
+export async function loadMemberCard(id: unknown): Promise<(DirectoryMember & { looking_for: string }) | null> {
+  await requireAdmin();
+  if (!z.string().uuid().safeParse(id).success) return null;
+
+  const { data, error } = await createAdminClient().from("profiles")
+    .select("id, full_name, headline, city, sector, can_help_with, looking_for, linkedin_url, avatar_url, whatsapp_phone, show_whatsapp")
+    .eq("id", id).maybeSingle();
+  if (error || !data) return null;
+  const { show_whatsapp, whatsapp_phone, ...member } = data;
+  return { ...member, whatsapp_phone: show_whatsapp ? whatsapp_phone : null };
 }

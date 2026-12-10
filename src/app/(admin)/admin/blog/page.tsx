@@ -8,7 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { cn } from "@/lib/utils";
 import { PostEditor } from "./post-editor";
 
-const postFields = "id, title, slug, excerpt, content_markdown, cover_url, is_published, published_at, updated_at";
+const postFields = "id, title, slug, excerpt, content_markdown, content_format, cover_url, is_published, published_at, updated_at";
 const pageSize = 25;
 
 export default async function BlogAdminPage({ searchParams }: { searchParams: Promise<{ editar?: string; pagina?: string }> }) {

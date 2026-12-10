@@ -7,13 +7,16 @@ import { PostCover } from "@/components/blog/post-cover";
 import { PostMarkdown } from "@/components/blog/post-markdown";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { hasPostText, renderPostContent } from "@/lib/markdown";
+import { RichEditor } from "./rich-editor";
 import { coverMaxBytes, postSlug, type Post } from "@/lib/blog";
 
 export function PostEditor({ post, listUrl }: { post: Post | null; listUrl: string }) {
   const router = useRouter();
   const [title, setTitle] = useState(post?.title ?? "");
   const [excerpt, setExcerpt] = useState(post?.excerpt ?? "");
-  const [body, setBody] = useState(post?.content_markdown ?? "");
+  const [body, setBody] = useState(() => renderPostContent(post?.content_markdown ?? "", post?.content_format));
+  const [editorVersion, setEditorVersion] = useState(0);
   const [published, setPublished] = useState(post?.is_published ?? false);
   const [coverPreview, setCoverPreview] = useState<string>();
   const [removeCover, setRemoveCover] = useState(false);
@@ -43,13 +46,21 @@ export function PostEditor({ post, listUrl }: { post: Post | null; listUrl: stri
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
-    const saved = await send("/api/admin/blog", { method: "POST", body: new FormData(form) });
+    if (!hasPostText(body) || body.length > 60000) {
+      setFeedback({ success: false, message: "Escribe el contenido del artículo sin superar los 60.000 caracteres." });
+      return;
+    }
+    const fields = new FormData(form);
+    fields.set("content_markdown", body);
+    fields.set("content_format", "html");
+    const saved = await send("/api/admin/blog", { method: "POST", body: fields });
     if (!saved) return;
     if (!post) {
       form.reset();
       setTitle("");
       setExcerpt("");
       setBody("");
+      setEditorVersion((current) => current + 1);
       setPublished(false);
       setCoverPreview(undefined);
     }
@@ -83,9 +94,7 @@ export function PostEditor({ post, listUrl }: { post: Post | null; listUrl: stri
           <label className="grid gap-1.5">Extracto
             <textarea className="field" name="excerpt" rows={2} required minLength={2} maxLength={320} value={excerpt} onChange={(event) => setExcerpt(event.target.value)} />
           </label>
-          <label className="grid gap-1.5">Contenido en Markdown
-            <textarea className="field resize-y font-mono" name="content_markdown" rows={10} required minLength={2} maxLength={60000} value={body} onChange={(event) => setBody(event.target.value)} />
-          </label>
+          <RichEditor key={editorVersion} initialContent={body} disabled={pending} onChange={setBody} />
           <label className="grid gap-1.5">Portada opcional · JPG, PNG o WebP · Máx. 5 MB
             <input className="field file:mr-3 file:text-primary" name="cover" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
               const file = event.target.files?.[0];
@@ -121,7 +130,7 @@ export function PostEditor({ post, listUrl }: { post: Post | null; listUrl: stri
         <div className="space-y-4 p-5 sm:p-6">
           {title && <h3 className="font-heading text-2xl font-extrabold [overflow-wrap:anywhere]">{title}</h3>}
           {excerpt && <p className="text-muted-foreground [overflow-wrap:anywhere]">{excerpt}</p>}
-          {body ? <PostMarkdown content={body} /> : <p className="text-sm text-muted-foreground">Escribe en Markdown para ver el resultado.</p>}
+          {hasPostText(body) ? <PostMarkdown content={body} format="html" /> : <p className="text-sm text-muted-foreground">Escribe para ver el resultado.</p>}
         </div>
       </section>
     </div>

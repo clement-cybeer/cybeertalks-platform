@@ -5,7 +5,8 @@ import { Camera } from "lucide-react";
 import { MemberCard } from "@/components/members/member-card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { formatWhatsApp, validLinkedIn, type MemberProfile } from "@/lib/member-profile";
+import { validLinkedIn, type MemberProfile } from "@/lib/member-profile";
+import { phonePrefixes, splitPhone } from "@/lib/phone-fields";
 import { legalContact } from "@/lib/legal";
 import { saveNewsletterPreference, saveProfile } from "./actions";
 
@@ -22,7 +23,9 @@ const longFields = [
 ] as const;
 
 export function ProfileEditor({ userId, initialProfile }: { userId: string; initialProfile: MemberProfile }) {
-  const [profile, setProfile] = useState(() => ({ ...initialProfile, whatsapp_phone: formatWhatsApp(initialProfile.whatsapp_phone) }));
+  const [profile, setProfile] = useState(initialProfile);
+  const [phone, setPhone] = useState(() => splitPhone(initialProfile.whatsapp_phone));
+  const whatsappPhone = phone.number ? phone.prefix + phone.number : "";
   const [avatarPreview, setAvatarPreview] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -43,9 +46,9 @@ export function ProfileEditor({ userId, initialProfile }: { userId: string; init
     setSaving(true);
     setFeedback(undefined);
     try {
-      const result = await saveProfile(profile);
+      const result = await saveProfile({ ...profile, whatsapp_phone: whatsappPhone });
       setFeedback(result);
-      if (result.success) setProfile((current) => ({ ...current, ...result.profile, whatsapp_phone: formatWhatsApp(result.profile.whatsapp_phone) }));
+      if (result.success) setProfile((current) => ({ ...current, ...result.profile }));
     } catch {
       setFeedback({ success: false, message: "No pudimos guardar tu perfil. Inténtalo de nuevo." });
     } finally {
@@ -122,11 +125,19 @@ export function ProfileEditor({ userId, initialProfile }: { userId: string; init
               value={profile.linkedin_url} onChange={(event) => setField("linkedin_url", event.target.value)}
               onBlur={() => setField("linkedin_url", validLinkedIn(profile.linkedin_url) ?? profile.linkedin_url)} />
           </label>
-          <label className="grid gap-2 text-sm font-medium">Teléfono de WhatsApp
-            <input className="field" type="tel" maxLength={40} placeholder="+34 600 000 000"
-              value={profile.whatsapp_phone} onChange={(event) => setField("whatsapp_phone", event.target.value)}
-              onBlur={() => setField("whatsapp_phone", formatWhatsApp(profile.whatsapp_phone))} />
-          </label>
+          <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-end gap-3">
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Prefijo internacional
+              <select className="field" value={phone.prefix} onChange={(event) => setPhone({ ...phone, prefix: event.target.value })}>
+                {!phonePrefixes.some(([prefix]) => prefix === phone.prefix) && <option value={phone.prefix}>{phone.prefix}</option>}
+                {phonePrefixes.map(([prefix, country]) => <option key={prefix} value={prefix}>{prefix} · {country}</option>)}
+              </select>
+            </label>
+            <label className="grid min-w-0 gap-2 text-sm font-medium">Teléfono de WhatsApp
+              <input className="field" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={14}
+                placeholder="600000000" value={phone.number}
+                onChange={(event) => setPhone({ ...phone, number: event.target.value.replace(/\D/g, "") })} />
+            </label>
+          </div>
           <label className="flex items-center justify-between gap-4 text-sm">
             <span><span className="block font-medium">Mostrar WhatsApp</span>
               <span className="mt-1 block text-muted-foreground">Los miembros podrán escribirte directamente.</span></span>
@@ -155,7 +166,7 @@ export function ProfileEditor({ userId, initialProfile }: { userId: string; init
           city: profile.city,
           can_help_with: profile.can_help_with,
           linkedin_url: profile.linkedin_url,
-          whatsapp_phone: profile.show_whatsapp ? profile.whatsapp_phone : null,
+          whatsapp_phone: profile.show_whatsapp ? whatsappPhone : null,
           avatar_url: profile.avatar_url,
         }} />
       </div>
