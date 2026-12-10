@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { PutObjectCommand, S3ServiceException } from "@aws-sdk/client-s3";
 import sharp from "sharp";
-import { getR2 } from "@/lib/r2";
+import { getR2, R2ConfigurationError } from "@/lib/r2";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getMemberSession } from "@/lib/supabase/membership";
 
@@ -10,8 +10,8 @@ export const runtime = "nodejs";
 const maxBytes = 3 * 1024 * 1024;
 const formats = new Set(["jpeg", "png", "webp"]);
 
-function failure(message: string, status: number) {
-  return Response.json({ message }, { status });
+function failure(message: string, status: number, code?: string) {
+  return Response.json({ message, code }, { status });
 }
 
 export async function POST(request: Request) {
@@ -53,13 +53,31 @@ export async function POST(request: Request) {
     }
 
     const { user } = session;
-    const { client, bucketName } = getR2();
-    await client.send(new PutObjectCommand({
-      Bucket: bucketName,
-      Key: `avatars/${user.id}`,
-      Body: avatar,
-      ContentType: "image/webp",
-    }));
+    try {
+      const { client, bucketName } = getR2();
+      await client.send(new PutObjectCommand({
+        Bucket: bucketName,
+        Key: `avatars/${user.id}`,
+        Body: avatar,
+        ContentType: "image/webp",
+      }));
+    } catch (error) {
+      const details = error instanceof Error ? error : new Error(String(error));
+      const metadata = error instanceof S3ServiceException ? error.$metadata : undefined;
+      const code = error instanceof R2ConfigurationError ? "R2_CONFIG_ERROR"
+        : details.name === "NoSuchBucket" ? "R2_BUCKET_NOT_FOUND"
+        : metadata?.httpStatusCode === 403 || details.name === "AccessDenied" ? "R2_ACCESS_DENIED"
+        : "R2_UPLOAD_FAILED";
+
+      console.error("R2 avatar upload failed", {
+        code,
+        name: details.name,
+        message: details.message,
+        stack: details.stack,
+        $metadata: metadata,
+      });
+      return failure("No pudimos subir la foto al almacenamiento. Inténtalo de nuevo.", 503, code);
+    }
 
     const avatarUrl = `/api/avatars/${user.id}?v=${randomUUID()}`;
     const { data, error } = await createAdminClient().from("profiles")
