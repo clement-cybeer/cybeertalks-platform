@@ -36,6 +36,8 @@ export function getR2() {
   const bucketName = requiredR2Env("R2_BUCKET_NAME");
   const client = new S3Client({
     region: "auto",
+    requestChecksumCalculation: "WHEN_REQUIRED",
+    responseChecksumValidation: "WHEN_REQUIRED",
     endpoint: `https://${id}${r2Host}`,
     credentials: {
       accessKeyId: requiredR2Env("R2_ACCESS_KEY_ID"),
