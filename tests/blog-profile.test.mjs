@@ -26,6 +26,6 @@ test("profile normalizes LinkedIn and WhatsApp for saving and preview", () => {
   const input = { ...emptyProfile, full_name: "Ana", linkedin_url: "linkedin.com/in/ana", whatsapp_phone: "+34 600 123 456", show_whatsapp: true };
   const saved = profileSchema.parse(input);
   assert.equal(saved.linkedin_url, "https://linkedin.com/in/ana");
-  assert.equal(saved.whatsapp_phone, "34600123456");
+  assert.equal(saved.whatsapp_phone, "+34600123456");
   assert.equal(profileSchema.safeParse({ ...input, whatsapp_phone: "" }).success, false);
 });

@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { z } from "zod";
 import { coverKeyPattern, coverMaxBytes, coverPrefix, postSchema, postSlug } from "@/lib/blog";
 import { readBoundedForm } from "@/lib/bounded-form";
+import { hasPostText, sanitizeRichText } from "@/lib/markdown";
 import { getR2 } from "@/lib/r2";
 import { safeFilename } from "@/lib/resources";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -52,6 +53,11 @@ export async function POST(request: Request) {
     });
     if (!fields.success || (version && !version.success)) return reply("Revisa el título, el extracto y el contenido.", 400);
 
+    const format = form.get("content_format") ?? "markdown";
+    if (format !== "html" && format !== "markdown") return reply("Formato de contenido inválido.", 400);
+    const content = format === "html" ? sanitizeRichText(fields.data.content_markdown) : fields.data.content_markdown;
+    if (format === "html" && !hasPostText(content)) return reply("Escribe el contenido del artículo.", 400);
+
     const db = createAdminClient();
     const previous = version?.data
       ? await db.from("posts").select("cover_url").eq("id", version.data.id)
@@ -82,7 +88,7 @@ export async function POST(request: Request) {
       coverUrl = coverPrefix + key;
     }
 
-    const values = { ...fields.data, cover_url: coverUrl };
+    const values = { ...fields.data, content_markdown: content, content_format: format, cover_url: coverUrl };
     let saved;
     if (version?.data) {
       saved = await db.from("posts").update(values).eq("id", version.data.id)

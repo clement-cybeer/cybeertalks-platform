@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/supabase/access";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cn } from "@/lib/utils";
 import { MemberActions } from "./member-actions";
+import { MemberCardDialog } from "./member-card-dialog";
 
 const pageSize = 25;
 const date = new Intl.DateTimeFormat("es-ES", { dateStyle: "medium", timeZone: "Europe/Madrid" });
@@ -108,6 +109,7 @@ function MemberRow({ member, self }: { member: AdminMember; self: boolean }) {
           : member.status === "trial" ? "Sin fecha" : "—"}
       </td>
       <td className="p-4">
+        <MemberCardDialog id={member.id} email={member.email} />
         {self ? <span className="text-muted-foreground">Tu cuenta</span> : member.status === "banned"
           ? <span className="text-muted-foreground">Acceso bloqueado</span> : <MemberActions member={member} />}
       </td>

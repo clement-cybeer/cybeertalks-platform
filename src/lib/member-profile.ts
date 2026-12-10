@@ -11,7 +11,11 @@ const profileFields = z.object({
     .transform((value) => value ? validLinkedIn(value) : "")
     .pipe(z.string().max(300)),
   whatsapp_phone: z.string().trim().max(40)
-    .transform((value) => value ? cleanWhatsApp(value) : "")
+    .transform((value) => {
+      if (!value) return "";
+      const digits = cleanWhatsApp(value);
+      return digits ? `+${digits}` : null;
+    })
     .pipe(z.string()),
   show_whatsapp: z.boolean(),
   newsletter_opt_in: z.boolean(),
@@ -41,7 +45,7 @@ export type DirectoryMember = Pick<MemberProfile,
 
 export function createWhatsAppLink(phone: string, name: string) {
   const message = encodeURIComponent(`Hola ${name}, te escribo desde Cybeertalks`);
-  return `https://wa.me/${phone}?text=${message}`;
+  return `https://wa.me/${phone.replace(/^\+/, "")}?text=${message}`;
 }
 
 export function googleAvatar(value: unknown) {

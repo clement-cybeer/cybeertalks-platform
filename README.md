@@ -45,7 +45,7 @@ La compilación ejecuta ESLint y la validación TypeScript de Next.js.
 1. Aplica la migración `20261203010000_member_profiles_and_whatsapp.sql` después de la migración de solicitudes.
 2. Habilita Google en Supabase Auth y configura su Client ID y Client Secret en el panel de Supabase. Registra en Google la URL de callback del proveedor que muestra Supabase. En las Redirect URLs de Supabase, autoriza `http://localhost:3000/auth/callback` y la ruta equivalente en producción. Google y Magic Link vuelven a esa misma ruta.
 3. Solo acceden a `/app` las cuentas con perfil en estado `active` o `trial` y las cuentas con email verificado incluido en `ADMIN_EMAILS`. La aprobación del CRM crea el perfil con estado `trial`. Usar Google por primera vez no concede acceso.
-4. Configura las credenciales de R2 y `R2_BUCKET_NAME=cybeertalks-files`. La API normaliza los avatares a WebP y guarda el objeto bajo `avatars/{userId}`. El bucket puede mantenerse privado. `profiles.avatar_url` guarda una URL interna que requiere sesión de miembro y redirige a una URL de R2 firmada por un minuto.
+4. Configura las credenciales de R2 y `R2_BUCKET_NAME=cybeertalks-files`. La API normaliza los avatares a WebP y guarda el objeto bajo `avatars/{userId}`. El bucket puede mantenerse privado. `profiles.avatar_url` guarda una URL interna que requiere sesión de miembro y sirve la imagen desde R2 a través del servidor. No necesita una URL pública del bucket.
 5. Gestiona los grupos desde `/admin/whatsapp`. Para rotar un enlace, genera uno nuevo en WhatsApp y sustituye el anterior en el grupo del CRM. La revocación del enlace anterior se hace en WhatsApp.
 
 ## Recursos, newsletters y gestión de miembros
@@ -67,3 +67,9 @@ Las portadas opcionales reutilizan el bucket privado de R2. Se convierten a WebP
 La política de privacidad establece un máximo de seis meses para eliminar solicitudes rechazadas. La aplicación no automatiza esa purga. El equipo debe revisar los rechazos periódicamente y eliminar los registros a tiempo desde Supabase, así como las copias de trabajo en el correo de administración. La fecha de creación de la solicitud permite aplicar un criterio conservador cuando no se dispone de la fecha exacta de rechazo.
 
 La baja por petición o por inactividad prolongada requiere una revisión del equipo. Ocultar el teléfono solo lo retira del directorio. La baja completa requiere revisar también los datos de cuenta en Supabase y el avatar en R2, además de las copias que deban conservarse por una obligación legal.
+
+## Editor visual y contactos
+
+Aplica `20261210000000_visual_blog_and_phones.sql` antes de desplegar. Los artículos existentes conservan el formato Markdown. El editor convierte al formato HTML sanitizado al guardar. Los teléfonos existentes siguen siendo válidos y las nuevas ediciones se guardan con su prefijo internacional y el signo `+`.
+
+La exportación de contactos de WhatsApp se limita a números visibles de miembros activos o en prueba vigente. El archivo se descarga al equipo del administrador. Crea el grupo en WhatsApp y pega su enlace de invitación en el panel.

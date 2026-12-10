@@ -12,7 +12,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
   const { pagina } = await searchParams;
   const page = typeof pagina === "string" && /^\d{1,5}$/.test(pagina) ? Math.max(1, Number(pagina)) : 1;
   const supabase = await createClient();
-  const result = await supabase?.from("posts").select("id, slug, title, excerpt, cover_url, published_at, content_markdown", { count: "exact" })
+  const result = await supabase?.from("posts").select("id, slug, title, excerpt, cover_url, published_at, content_markdown, content_format", { count: "exact" })
     .eq("is_published", true).order("published_at", { ascending: false }).order("id")
     .range((page - 1) * pageSize, page * pageSize - 1);
   const articles = result?.data ?? [];
@@ -30,7 +30,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
                 <Link href={`/blog/${article.slug}`} className="group block h-full">
                   <PostCover src={article.cover_url} />
                   <div className="space-y-3 p-5 sm:p-6">
-                    <PostMeta publishedAt={article.published_at} content={article.content_markdown} />
+                    <PostMeta publishedAt={article.published_at} content={article.content_markdown} format={article.content_format} />
                     <h2 className="font-heading text-xl font-bold [overflow-wrap:anywhere] group-hover:text-primary">{article.title}</h2>
                     <p className="leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{article.excerpt}</p>
                   </div>
